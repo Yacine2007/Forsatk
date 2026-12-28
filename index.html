@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- ================= PWA ================= -->
+<title>فرصتك | Forsatk</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="فرصتك">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="منصة رقمية لمرافقة التلاميذ في تعلم اللغات">
+
+<script>
+/* بناء الـ manifest ديناميكياً (بدون ملف خارجي) */
+(function () {
+  var baseUrl = location.origin + location.pathname.replace(/[^/]*$/, '');
+  var manifest = {
+    name: 'فرصتك | Forsatk',
+    short_name: 'فرصتك',
+    description: 'منصة رقمية لمرافقة التلاميذ في تعلم اللغات',
+    start_url: location.href,
+    scope: baseUrl,
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#f1f5f9',
+    theme_color: '#4f46e5',
+    dir: 'rtl',
+    lang: 'ar',
+    icons: [
+      { src: baseUrl + 'favicon.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: baseUrl + 'favicon.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: baseUrl + 'favicon.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }
+    ]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  var link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(blob);
+  document.head.appendChild(link);
+})();
+</script>
+
+<!-- Fonts + Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ============ RESET ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#4f46e5; --primary-2:#7c3aed; --primary-soft:#eef2ff;
+  --secondary:#06b6d4; --accent:#f59e0b; --success:#10b981; --danger:#ef4444;
+  --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+  --border:#e2e8f0; --header-bg:rgba(255,255,255,.86);
+  --shadow:0 4px 24px rgba(15,23,42,.08); --radius:18px; --nav-h:68px;
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --card:#131c2e; --text:#e2e8f0; --muted:#94a3b8;
+  --border:#1e293b; --header-bg:rgba(19,28,46,.86);
+  --primary-soft:#1e1b4b; --shadow:0 4px 24px rgba(0,0,0,.45);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--nav-h) + 24px);
+  transition:background .3s,color .3s; overflow-x:hidden;
+}
+button,input{font-family:inherit}
+.muted{color:var(--muted);font-size:13px}
+
+/* ============ HEADER ============ */
+.app-header{
+  position:sticky;top:0;z-index:80;
+  background:var(--header-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  max-width:900px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 16px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo-img{
+  width:42px;height:42px;border-radius:13px;
+  object-fit:cover;display:block;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  box-shadow:0 6px 18px rgba(79,70,229,.35);
+}
+.brand-name{font-weight:800;font-size:18px;display:block;line-height:1.15}
+.brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:1.5px;font-weight:600}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);
+  cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.2s;
+}
+.icon-btn:hover{background:var(--bg);transform:scale(1.05)}
+
+/* ============ LAYOUT ============ */
+main{max-width:900px;margin:0 auto;padding:16px 16px 10px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .35s cubic-bezier(.4,0,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.section-head{margin:26px 0 14px}
+.section-head h2{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.section-head p{font-size:13.5px;color:var(--muted)}
+
+/* ============ LOGIN VIEW ============ */
+.login-wrap{
+  min-height:calc(100vh - 130px);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:20px 0;
+}
+.login-hero{text-align:center;padding:14px 12px 22px}
+.login-logo{
+  width:88px;height:88px;border-radius:26px;
+  margin:0 auto 16px;object-fit:cover;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  box-shadow:0 14px 34px rgba(79,70,229,.4);
+}
+.login-hero h1{font-size:22px;font-weight:800;margin-bottom:6px}
+.login-hero p{font-size:14px;color:var(--muted);line-height:1.75;max-width:340px;margin:0 auto}
+.login-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:22px;padding:22px 20px;
+  box-shadow:var(--shadow);
+}
+.login-card h3{
+  font-size:15px;font-weight:800;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.login-card h3 i{color:var(--primary)}
+.input{
+  width:100%;padding:14px 16px;border-radius:14px;
+  border:1.5px solid var(--border);background:var(--bg);color:var(--text);
+  font-size:14.5px;margin-top:10px;outline:none;transition:.2s;
+}
+.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.input::placeholder{color:var(--muted)}
+.login-divider{
+  display:flex;align-items:center;gap:10px;
+  margin:16px 0;color:var(--muted);font-size:12px;font-weight:600;
+}
+.login-divider::before,.login-divider::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+.login-note{
+  text-align:center;margin-top:14px;font-size:12px;color:var(--muted);
+  line-height:1.7;
+}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 52%,#06b6d4 100%);
+  border-radius:26px;padding:26px 22px 28px;color:#fff;
+  box-shadow:0 18px 46px rgba(79,70,229,.32);
+}
+.hero::before{
+  content:'';position:absolute;top:-70px;left:-60px;
+  width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.11);
+}
+.hero::after{
+  content:'';position:absolute;bottom:-90px;right:-50px;
+  width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.09);
+}
+.hero > *{position:relative;z-index:1}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+  padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:700;
+}
+.hero h1{font-size:24px;font-weight:800;line-height:1.5;margin:14px 0 8px}
+.hero h1 span{color:#fde68a}
+.hero p{font-size:14px;opacity:.94;line-height:1.8;max-width:520px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:14px;border:none;cursor:pointer;
+  font-size:14.5px;font-weight:700;transition:.22s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;box-shadow:0 8px 22px rgba(79,70,229,.32);
+}
+.btn-primary:hover{box-shadow:0 12px 28px rgba(79,70,229,.42)}
+.btn-light{background:#fff;color:var(--primary);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.btn-ghost{
+  background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.26)}
+.btn-block{width:100%;margin-top:14px}
+.btn-demo{
+  background:var(--primary-soft);color:var(--primary);
+  border:1.5px solid transparent;font-weight:800;
+}
+.btn-demo:hover{border-color:var(--primary)}
+.link-btn{
+  background:none;border:none;font-size:12.5px;font-weight:700;
+  color:var(--primary);cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+}
+
+/* ============ STATS ============ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:14px 8px;text-align:center;transition:.25s;
+}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px;font-weight:800;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted);font-weight:600}
+
+/* ============ QUICK CARDS ============ */
+.quick-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.quick-grid{grid-template-columns:repeat(3,1fr)}}
+.quick-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:17px;cursor:pointer;
+  transition:.25s;display:flex;gap:13px;align-items:flex-start;
+  box-shadow:var(--shadow);
+}
+.quick-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.quick-icon{
+  width:46px;height:46px;border-radius:14px;flex-shrink:0;
+  display:grid;place-items:center;font-size:18px;color:#fff;
+}
+.quick-card h3{font-size:14.5px;font-weight:700;margin-bottom:2px}
+.quick-card p{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+/* ============ COLOR UTILS ============ */
+.bg-indigo{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.bg-cyan{background:linear-gradient(135deg,#06b6d4,#0ea5e9)}
+.bg-amber{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.bg-green{background:linear-gradient(135deg,#10b981,#059669)}
+.bg-pink{background:linear-gradient(135deg,#ec4899,#f43f5e)}
+
+/* ============ CHIPS ============ */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  padding:8px 17px;border-radius:999px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);
+  font-size:13px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.chip.active{
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px rgba(79,70,229,.3);
+}
+
+/* ============ STEPS ============ */
+.steps{display:grid;gap:10px}
+.step{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:16px;
+}
+.step-num{
+  width:30px;height:30px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px;
+}
+.step h3{font-size:14.5px;font-weight:700;margin-bottom:2px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+/* ============ CTA CARD ============ */
+.cta-card{
+  margin-top:26px;text-align:center;
+  background:linear-gradient(135deg,#fef3c7,#fde68a);
+  border-radius:22px;padding:26px 20px;border:1px solid #fcd34d;
+}
+[data-theme="dark"] .cta-card{
+  background:linear-gradient(135deg,#422006,#78350f);border-color:#92400e;
+}
+.cta-icon{
+  width:56px;height:56px;border-radius:18px;margin:0 auto 12px;
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#fff;display:grid;place-items:center;font-size:22px;
+  box-shadow:0 8px 20px rgba(245,158,11,.35);
+}
+.cta-card h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.cta-card p{font-size:13.5px;color:#92400e;margin-bottom:16px}
+[data-theme="dark"] .cta-card p{color:#fcd34d}
+
+/* ============ CARDS ============ */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow);margin-bottom:14px;
+}
+.card h3{
+  font-size:15.5px;font-weight:700;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.card h3 i{color:var(--primary)}
+
+/* ============ PROGRESS ============ */
+.progress{height:8px;background:var(--border);border-radius:999px;overflow:hidden;flex:1}
+.progress-bar{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+
+/* ============ PROGRAMS ============ */
+.program-list{display:grid;gap:12px;margin-top:14px}
+.program-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:17px;cursor:pointer;
+  transition:.25s;box-shadow:var(--shadow);
+}
+.program-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.program-top{display:flex;gap:13px;align-items:center;margin-bottom:10px}
+.program-icon{
+  width:46px;height:46px;border-radius:14px;flex-shrink:0;
+  display:grid;place-items:center;font-size:18px;color:#fff;
+}
+.program-meta{min-width:0}
+.program-lang{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:1px}
+.program-meta h3{font-size:15px;font-weight:700}
+.program-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px}
+.program-foot{display:flex;align-items:center;gap:10px}
+.program-pct{font-size:12px;font-weight:800;color:var(--primary);min-width:38px}
+
+/* ============ ASSESSMENT ============ */
+.assess-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.assess-count{font-size:12px;color:var(--muted);font-weight:700}
+.assess-q{margin-top:22px;text-align:center}
+.assess-icon{
+  width:62px;height:62px;border-radius:20px;margin:0 auto 14px;
+  background:var(--primary-soft);color:var(--primary);
+  display:grid;place-items:center;font-size:24px;
+}
+.assess-q h3{font-size:16.5px;font-weight:700;line-height:1.65}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.opt-btn{
+  padding:15px 8px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--text);font-weight:700;font-size:13.5px;
+  cursor:pointer;transition:.2s;
+}
+.opt-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.lang-btn{
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  padding:20px 6px;border-radius:16px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--text);font-weight:700;font-size:13px;
+  cursor:pointer;transition:.22s;
+}
+.lang-btn i{font-size:22px;color:var(--primary)}
+.lang-btn:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow)}
+.result-card{text-align:center}
+.result-icon{
+  width:64px;height:64px;border-radius:20px;margin:0 auto 14px;
+  display:grid;place-items:center;font-size:26px;color:#fff;
+}
+.result-card h3{font-size:18px;font-weight:800;justify-content:center;margin-bottom:6px}
+.result-card p{font-size:13.5px;color:var(--muted);line-height:1.8;margin-bottom:16px}
+.result-score{display:flex;align-items:center;gap:12px}
+.result-score span{font-size:13px;font-weight:800;color:var(--primary)}
+
+/* ============ MODAL ============ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:.25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{
+  background:var(--card);width:100%;max-width:540px;
+  border-radius:26px 26px 0 0;max-height:88vh;overflow-y:auto;
+  transform:translateY(100%);transition:.35s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 -10px 50px rgba(0,0,0,.25);
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+@media(min-width:640px){
+  .modal-overlay{align-items:center;padding:20px}
+  .modal{border-radius:26px;max-height:86vh}
+}
+.modal-head{position:relative;padding:28px 22px 24px;color:#fff}
+.modal-close{
+  position:absolute;top:14px;left:14px;width:36px;height:36px;
+  border-radius:50%;border:none;background:rgba(255,255,255,.22);
+  color:#fff;cursor:pointer;display:grid;place-items:center;
+  font-size:15px;transition:.2s;
+}
+.modal-close:hover{background:rgba(255,255,255,.35)}
+.modal-icon{
+  width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);
+  display:grid;place-items:center;font-size:21px;margin-bottom:12px;
+}
+.modal-head h2{font-size:19px;font-weight:800;margin-bottom:6px}
+.modal-head p{font-size:13px;opacity:.9;line-height:1.7}
+.modal-body{padding:20px}
+.modal-meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.modal-meta span{font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px}
+.modal-meta i{color:var(--primary)}
+.modal-subtitle{font-size:14.5px;font-weight:800;margin:18px 0 12px}
+.task-list{display:grid;gap:9px}
+.task{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border:1px solid var(--border);border-radius:14px;
+  cursor:pointer;transition:.2s;
+}
+.task:hover{border-color:var(--primary)}
+.task input{display:none}
+.task .check{
+  width:22px;height:22px;border-radius:7px;flex-shrink:0;
+  border:2px solid var(--border);display:grid;place-items:center;
+  font-size:10px;color:transparent;transition:.2s;
+}
+.task.done .check{background:var(--success);border-color:var(--success);color:#fff}
+.task-text{font-size:13.5px;font-weight:600;transition:.2s}
+.task.done .task-text{text-decoration:line-through;color:var(--muted)}
+
+/* ============ SUPPORT ============ */
+.breath-wrap{display:grid;place-items:center;padding:24px 0}
+.breath-circle{
+  width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#a5b4fc,#4f46e5);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;
+  text-align:center;box-shadow:0 12px 40px rgba(79,70,229,.42);
+  transition:transform 4s cubic-bezier(.4,0,.2,1);
+}
+.breath-circle.inhale{transform:scale(1.28)}
+.breath-circle.exhale{transform:scale(.82);transition:transform 6s cubic-bezier(.4,0,.2,1)}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.mood-btn{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:12px 4px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--text);cursor:pointer;transition:.2s;
+}
+.mood-btn i{font-size:21px;color:var(--muted);transition:.2s}
+.mood-btn span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.mood-btn.active{border-color:var(--primary);background:var(--primary-soft)}
+.mood-btn.active i,.mood-btn.active span{color:var(--primary)}
+.quote-card{
+  position:relative;text-align:center;
+  background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:none;padding:26px 20px;
+}
+[data-theme="dark"] .quote-card{background:linear-gradient(135deg,#1e1b4b,#312e81)}
+.quote-card > i{font-size:22px;color:var(--primary);opacity:.4;margin-bottom:10px}
+.quote-card p{font-size:14.5px;font-weight:700;line-height:1.85;transition:opacity .3s}
+.tips{display:grid;gap:10px}
+.tip{
+  display:flex;gap:13px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:15px;
+}
+.tip-icon{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:var(--primary-soft);color:var(--primary);
+  display:grid;place-items:center;font-size:16px;
+}
+.tip h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.tip p{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+/* ============ TABS ============ */
+.tabs{
+  display:flex;gap:6px;margin-bottom:14px;
+  background:var(--card);padding:6px;border-radius:15px;border:1px solid var(--border);
+}
+.tab{
+  flex:1;padding:10px;border:none;background:none;border-radius:10px;
+  font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;transition:.2s;
+}
+.tab.active{
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28);
+}
+
+/* ============ ACCORDION ============ */
+.accordion-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;margin-bottom:10px;overflow:hidden;
+}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:16px;background:none;border:none;font-size:14px;font-weight:700;
+  color:var(--text);cursor:pointer;text-align:right;line-height:1.6;
+}
+.accordion-head i{font-size:12px;color:var(--primary);transition:.3s;flex-shrink:0}
+.accordion-item.open .accordion-head i{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion-item.open .accordion-body{max-height:340px}
+.accordion-body p{padding:0 16px 16px;font-size:13px;color:var(--muted);line-height:1.9}
+
+/* ============ PROFILE ============ */
+.profile-card{
+  text-align:center;background:var(--card);border:1px solid var(--border);
+  border-radius:22px;padding:26px 20px;box-shadow:var(--shadow);
+}
+.avatar{
+  width:84px;height:84px;border-radius:28px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;display:grid;place-items:center;font-size:34px;
+  box-shadow:0 12px 30px rgba(79,70,229,.35);
+}
+.profile-card h2{font-size:19px;font-weight:800;margin-bottom:4px}
+.profile-card .progress{margin-top:16px}
+
+/* ============ BADGES ============ */
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.badge{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:16px 8px;border-radius:16px;
+  border:1.5px solid var(--border);background:var(--card);text-align:center;
+}
+.badge i{font-size:20px;color:var(--accent)}
+.badge span{font-size:11.5px;font-weight:700;color:var(--text)}
+.badge.locked{opacity:.42;filter:grayscale(1)}
+
+/* ============ SETTINGS ============ */
+.settings-group{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.settings-group h3{
+  font-size:12px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.settings-group h3 i{color:var(--primary);font-size:14px}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.settings-row:last-child{border-bottom:none;padding-bottom:0}
+.settings-row:first-of-type{padding-top:0}
+.settings-row-label{font-size:14px;font-weight:600}
+.settings-row-label small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.settings-value{
+  font-size:13px;font-weight:700;color:var(--primary);
+  background:var(--primary-soft);padding:6px 12px;border-radius:10px;
+}
+.install-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,var(--success),#059669);
+  color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;border:none;
+  box-shadow:0 8px 22px rgba(16,185,129,.35);transition:.22s;
+}
+.install-btn:hover{box-shadow:0 12px 28px rgba(16,185,129,.45);transform:translateY(-2px)}
+.install-note{
+  text-align:center;font-size:12px;color:var(--muted);
+  padding:10px 8px;margin-top:8px;line-height:1.7;
+}
+.danger-btn{
+  width:100%;padding:13px;border-radius:14px;
+  background:transparent;color:var(--danger);
+  border:1.5px solid var(--danger);font-weight:700;font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:.2s;
+}
+.danger-btn:hover{background:var(--danger);color:#fff}
+
+/* ============ BOTTOM NAV (محسن) ============ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:90;
+  background:var(--header-bg);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+  transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .25s;
+}
+.bottom-nav.hidden{
+  transform:translateY(120%);opacity:0;pointer-events:none;
+}
+.bottom-nav-inner{
+  display:flex;width:100%;max-width:500px;
+  justify-content:space-around;gap:4px;
+}
+.nav-item{
+  background:none;border:none;cursor:pointer;flex:1;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 4px;border-radius:14px;color:var(--muted);
+  font-size:11px;font-weight:700;transition:.22s;position:relative;
+}
+.nav-item i{font-size:18px;transition:.22s}
+.nav-item.active{color:var(--primary);background:var(--primary-soft)}
+.nav-item.active i{transform:translateY(-2px)}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="favicon.png" alt="فرصتك" class="brand-logo-img"
+           onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.style.display='grid';this.style.placeItems='center';this.style.color='#fff';this.style.fontWeight='800';this.textContent='ف'">
+      <div>
+        <span class="brand-name" data-i18n="app_name">فرصتك</span>
+        <span class="brand-sub">FORSATK</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">
+      <i class="fa-regular fa-moon"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main>
+
+  <!-- ---------- LOGIN ---------- -->
+  <section class="view" id="view-login">
+    <div class="login-wrap">
+      <div class="login-hero">
+        <img src="favicon.png" alt="فرصتك" class="login-logo"
+             onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.style.display='grid';this.style.placeItems='center';this.style.color='#fff';this.style.fontSize='38px';this.style.fontWeight='800';this.textContent='ف'">
+        <h1 data-i18n="login_welcome">مرحباً بك في فرصتك</h1>
+        <p data-i18n="login_sub">منصة رقمية لمرافقة التلاميذ في تعلم اللغات</p>
+      </div>
+
+      <div class="login-card">
+        <h3><i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="login_title">تسجيل الدخول</span></h3>
+
+        <input class="input" id="loginName" type="text"
+               placeholder="الاسم الكامل" autocomplete="name">
+        <input class="input" id="loginEmail" type="email"
+               placeholder="البريد الإلكتروني" autocomplete="email">
+
+        <button class="btn btn-primary btn-block" id="loginBtn">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span data-i18n="login_btn">تسجيل الدخول</span>
+        </button>
+
+        <div class="login-divider"><span data-i18n="login_or">أو</span></div>
+
+        <button class="btn btn-demo btn-block" id="demoBtn">
+          <i class="fa-solid fa-flask"></i>
+          <span data-i18n="login_demo">دخول تجريبي (بدون حساب)</span>
+        </button>
+
+        <p class="login-note" data-i18n="login_note">
+          هذه نسخة تجريبية — بياناتك محفوظة محلياً على جهازك فقط
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- HOME ---------- -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-badge">
+        <i class="fa-solid fa-star"></i>
+        <span data-i18n="home_badge">منصة تعليمية ذكية</span>
+      </div>
+      <h1><span data-i18n="home_hello">أهلاً بك،</span> <span id="homeName">صديقي</span> 👋</h1>
+      <p data-i18n="home_sub">لنكمل رحلة التعلم معاً، خطوة بخطوة نحو الثقة.</p>
+      <div class="hero-actions">
+        <button class="btn btn-light" data-go="assessment">
+          <i class="fa-solid fa-clipboard-question"></i>
+          <span data-i18n="home_start_assess">ابدأ التقييم</span>
+        </button>
+        <button class="btn btn-ghost" data-go="programs">
+          <i class="fa-solid fa-layer-group"></i>
+          <span data-i18n="home_programs">البرامج</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="statXp">0</b><span data-i18n="stat_xp">نقطة خبرة</span></div>
+      <div class="stat"><b id="statDone">0</b><span data-i18n="stat_done">برنامج مكتمل</span></div>
+      <div class="stat"><b id="statStarted">0</b><span data-i18n="stat_started">برنامج نشط</span></div>
+    </div>
+
+    <div class="section-head">
+      <h2 data-i18n="home_how">كيف نساعدك؟</h2>
+      <p data-i18n="home_how_sub">اختر ما يناسبك وابدأ رحلتك</p>
+    </div>
+
+    <div class="quick-grid">
+      <div class="quick-card" data-go="assessment">
+        <div class="quick-icon bg-indigo"><i class="fa-solid fa-clipboard-question"></i></div>
+        <div>
+          <h3 data-i18n="quick_assess">تقييم سريع</h3>
+          <p data-i18n="quick_assess_sub">اكتشف مستوى الصعوبة في أقل من دقيقتين.</p>
+        </div>
+      </div>
+      <div class="quick-card" data-go="programs">
+        <div class="quick-icon bg-cyan"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <h3 data-i18n="quick_programs">برامج فردية</h3>
+          <p data-i18n="quick_programs_sub">خطة تناسب مستواك ولغتك المستهدفة.</p>
+        </div>
+      </div>
+      <div class="quick-card" data-go="support">
+        <div class="quick-icon bg-amber"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <h3 data-i18n="quick_support">دعم نفسي</h3>
+          <p data-i18n="quick_support_sub">تمارين تنفس وتعزيز الثقة بالنفس.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-icon"><i class="fa-solid fa-people-group"></i></div>
+      <h3 data-i18n="cta_guide_title">هل أنت ولي أمر أو معلم؟</h3>
+      <p data-i18n="cta_guide_sub">اكتشف كيف ترافق التلميذ في رحلته خطوة بخطوة.</p>
+      <button class="btn btn-primary" data-go="support" data-support-tab="guidance">
+        <i class="fa-solid fa-book-open"></i>
+        <span data-i18n="cta_guide_btn">دليل الإرشاد</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------- ASSESSMENT ---------- -->
+  <section class="view" id="view-assessment">
+    <div class="section-head">
+      <h2 data-i18n="assess_title">التقييم السريع</h2>
+      <p data-i18n="assess_sub">أجب بصدق لتحصل على نتيجة دقيقة.</p>
+    </div>
+    <div id="assessmentBody"></div>
+  </section>
+
+  <!-- ---------- PROGRAMS ---------- -->
+  <section class="view" id="view-programs">
+    <div class="section-head">
+      <h2 data-i18n="programs_title">البرامج الفردية</h2>
+      <p data-i18n="programs_sub">اختر برنامجاً وابدأ بمهامك اليومية.</p>
+    </div>
+    <div class="chips" id="programFilters"></div>
+    <div id="programsList" class="program-list"></div>
+  </section>
+
+  <!-- ---------- SUPPORT ---------- -->
+  <section class="view" id="view-support">
+    <div class="section-head">
+      <h2 data-i18n="support_title">الدعم</h2>
+      <p data-i18n="support_sub">دعم نفسي وإرشاد للأولياء والمعلمين.</p>
+    </div>
+
+    <div class="tabs" id="supportTabs">
+      <button class="tab active" data-stab="psych" data-i18n="tab_psych">دعم نفسي</button>
+      <button class="tab" data-stab="guidance" data-i18n="tab_guidance">إرشاد</button>
+    </div>
+
+    <!-- نفسي -->
+    <div id="supportPsych">
+      <div class="card">
+        <h3><i class="fa-solid fa-wind"></i> <span data-i18n="breath_title">تمرين التنفس</span></h3>
+        <p class="muted" data-i18n="breath_hint">شهيق 4 ثوانٍ · احبس 4 ثوانٍ · زفير 6 ثوانٍ</p>
+        <div class="breath-wrap">
+          <div class="breath-circle" id="breathCircle"><span id="breathText">اضغط للبدء</span></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="breathBtn">
+          <i class="fa-solid fa-play"></i> <span data-i18n="breath_btn">ابدأ التمرين</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-face-smile"></i> <span data-i18n="mood_title">كيف تشعر اليوم؟</span></h3>
+        <div class="mood-grid" id="moodGrid"></div>
+      </div>
+
+      <div class="card quote-card">
+        <i class="fa-solid fa-quote-right"></i>
+        <p id="quoteText"></p>
+      </div>
+
+      <div class="section-head"><h2 data-i18n="tips_title">نصائح لبناء الثقة</h2></div>
+      <div class="tips" id="tipsList"></div>
+    </div>
+
+    <!-- إرشاد -->
+    <div id="supportGuidance" style="display:none">
+      <div class="tabs">
+        <button class="tab active" data-gtab="parents" data-i18n="gtab_parents">للأولياء</button>
+        <button class="tab" data-gtab="teachers" data-i18n="gtab_teachers">للمعلمين</button>
+      </div>
+      <div id="guidanceBody"></div>
+    </div>
+  </section>
+
+  <!-- ---------- PROFILE ---------- -->
+  <section class="view" id="view-profile"></section>
+
+</main>
+
+<!-- ================= BOTTOM NAV (4 items) ================= -->
+<nav class="bottom-nav hidden" id="bottomNav">
+  <div class="bottom-nav-inner">
+    <button class="nav-item active" data-view="home">
+      <i class="fa-solid fa-house"></i>
+      <span data-i18n="nav_home">الرئيسية</span>
+    </button>
+    <button class="nav-item" data-view="programs">
+      <i class="fa-solid fa-layer-group"></i>
+      <span data-i18n="nav_programs">البرامج</span>
+    </button>
+    <button class="nav-item" data-view="support">
+      <i class="fa-solid fa-heart-pulse"></i>
+      <span data-i18n="nav_support">الدعم</span>
+    </button>
+    <button class="nav-item" data-view="profile">
+      <i class="fa-solid fa-user"></i>
+      <span data-i18n="nav_profile">حسابي</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* ============================================================
+   فرصتك | Forsatk — Application Logic
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------------- Storage ---------------- */
+const KEY = 'forsatk_v2';
+function loadState(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } }
+function saveState(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+let state = Object.assign({
+  loggedIn: false,
+  name: '',
+  email: '',
+  xp: 0,
+  mood: null,
+  assessment: null,
+  tasks: {},
+  theme: 'light',
+  appLang: 'ar',
+  learnLang: 'ar'
+}, loadState());
+
+/* ---------------- I18N ---------------- */
+const I18N = {
+  ar: {
+    app_name: 'فرصتك',
+    nav_home: 'الرئيسية', nav_programs: 'البرامج', nav_support: 'الدعم', nav_profile: 'حسابي',
+    login_welcome: 'مرحباً بك في فرصتك',
+    login_sub: 'منصة رقمية لمرافقة التلاميذ في تعلم اللغات',
+    login_title: 'تسجيل الدخول',
+    login_btn: 'تسجيل الدخول',
+    login_or: 'أو',
+    login_demo: 'دخول تجريبي (بدون حساب)',
+    login_note: 'هذه نسخة تجريبية — بياناتك محفوظة محلياً على جهازك فقط',
+    home_badge: 'منصة تعليمية ذكية',
+    home_hello: 'أهلاً بك،',
+    home_sub: 'لنكمل رحلة التعلم معاً، خطوة بخطوة نحو الثقة.',
+    home_start_assess: 'ابدأ التقييم',
+    home_programs: 'البرامج',
+    home_how: 'كيف نساعدك؟',
+    home_how_sub: 'اختر ما يناسبك وابدأ رحلتك',
+    stat_xp: 'نقطة خبرة', stat_done: 'برنامج مكتمل', stat_started: 'برنامج نشط',
+    quick_assess: 'تقييم سريع', quick_assess_sub: 'اكتشف مستوى الصعوبة في أقل من دقيقتين.',
+    quick_programs: 'برامج فردية', quick_programs_sub: 'خطة تناسب مستواك ولغتك المستهدفة.',
+    quick_support: 'دعم نفسي', quick_support_sub: 'تمارين تنفس وتعزيز الثقة بالنفس.',
+    cta_guide_title: 'هل أنت ولي أمر أو معلم؟',
+    cta_guide_sub: 'اكتشف كيف ترافق التلميذ في رحلته خطوة بخطوة.',
+    cta_guide_btn: 'دليل الإرشاد',
+    assess_title: 'التقييم السريع', assess_sub: 'أجب بصدق لتحصل على نتيجة دقيقة.',
+    programs_title: 'البرامج الفردية', programs_sub: 'اختر برنامجاً وابدأ بمهامك اليومية.',
+    support_title: 'الدعم', support_sub: 'دعم نفسي وإرشاد للأولياء والمعلمين.',
+    tab_psych: 'دعم نفسي', tab_guidance: 'إرشاد',
+    breath_title: 'تمرين التنفس', breath_hint: 'شهيق 4 ثوانٍ · احبس 4 ثوانٍ · زفير 6 ثوانٍ',
+    breath_btn: 'ابدأ التمرين',
+    mood_title: 'كيف تشعر اليوم؟',
+    tips_title: 'نصائح لبناء الثقة',
+    gtab_parents: 'للأولياء', gtab_teachers: 'للمعلمين',
+    settings_title: 'الإعدادات',
+    settings_app_lang: 'لغة التطبيق', settings_app_lang_hint: 'لغة واجهة التطبيق',
+    settings_learn_lang: 'لغة التعلم', settings_learn_lang_hint: 'اللغة المستهدفة في البرامج',
+    settings_theme: 'المظهر', settings_theme_light: 'فاتح', settings_theme_dark: 'داكن',
+    settings_account: 'إعدادات الحساب', settings_install: 'تثبيت التطبيق',
+    settings_install_btn: 'تثبيت التطبيق', settings_install_note: 'التطبيق مثبت بالفعل أو غير قابل للتثبيت',
+    settings_reset: 'إعادة تعيين البيانات',
+    settings_logout: 'تسجيل الخروج',
+    settings_saved: 'تم حفظ الإعدادات',
+    settings_lang_note: 'ملاحظة: ترجمة المحتوى الداخلي قيد التطوير — الواجهة تترجم حالياً.',
+    program_filter_all: 'الكل',
+    program_loading: 'جاري التحميل...'
+  },
+  fr: {
+    app_name: 'Forsatk',
+    nav_home: 'Accueil', nav_programs: 'Programmes', nav_support: 'Soutien', nav_profile: 'Profil',
+    login_welcome: 'Bienvenue sur Forsatk',
+    login_sub: "Plateforme numérique d'accompagnement à l'apprentissage des langues",
+    login_title: 'Connexion',
+    login_btn: 'Se connecter',
+    login_or: 'ou',
+    login_demo: 'Compte démo (sans inscription)',
+    login_note: "Ceci est une version prototype — vos données restent sur votre appareil",
+    home_badge: 'Plateforme éducative intelligente',
+    home_hello: 'Bonjour,',
+    home_sub: 'Continuons le voyage d’apprentissage ensemble, pas à pas.',
+    home_start_assess: "Commencer l'évaluation",
+    home_programs: 'Programmes',
+    home_how: 'Comment aidons-nous ?',
+    home_how_sub: 'Choisissez ce qui vous convient et commencez',
+    stat_xp: 'points XP', stat_done: 'programme terminé', stat_started: 'programme actif',
+    quick_assess: 'Évaluation rapide', quick_assess_sub: 'Découvrez votre niveau en 2 minutes.',
+    quick_programs: 'Programmes individuels', quick_programs_sub: 'Un plan adapté à votre niveau.',
+    quick_support: 'Soutien psychologique', quick_support_sub: 'Exercices de respiration et confiance.',
+    cta_guide_title: 'Parent ou enseignant ?',
+    cta_guide_sub: 'Découvrez comment accompagner l’élève pas à pas.',
+    cta_guide_btn: 'Guide d’accompagnement',
+    assess_title: 'Évaluation rapide', assess_sub: 'Répondez honnêtement pour un résultat précis.',
+    programs_title: 'Programmes individuels', programs_sub: 'Choisissez un programme et commencez.',
+    support_title: 'Soutien', support_sub: 'Soutien psychologique et guide pour parents et enseignants.',
+    tab_psych: 'Psychologique', tab_guidance: 'Guide',
+    breath_title: 'Exercice de respiration', breath_hint: 'Inspirez 4s · Retenez 4s · Expirez 6s',
+    breath_btn: 'Démarrer',
+    mood_title: 'Comment vous sentez-vous ?',
+    tips_title: 'Conseils pour la confiance',
+    gtab_parents: 'Parents', gtab_teachers: 'Enseignants',
+    settings_title: 'Paramètres',
+    settings_app_lang: 'Langue de l’application', settings_app_lang_hint: 'Langue de l’interface',
+    settings_learn_lang: 'Langue d’apprentissage', settings_learn_lang_hint: 'Langue cible des programmes',
+    settings_theme: 'Thème', settings_theme_light: 'Clair', settings_theme_dark: 'Sombre',
+    settings_account: 'Paramètres du compte', settings_install: 'Installer l’application',
+    settings_install_btn: 'Installer l’application', settings_install_note: 'Déjà installée ou non disponible',
+    settings_reset: 'Réinitialiser les données',
+    settings_logout: 'Se déconnecter',
+    settings_saved: 'Paramètres enregistrés',
+    settings_lang_note: 'Note : la traduction du contenu est en cours — l’interface est traduite.',
+    program_filter_all: 'Tous',
+    program_loading: 'Chargement...'
+  },
+  en: {
+    app_name: 'Forsatk',
+    nav_home: 'Home', nav_programs: 'Programs', nav_support: 'Support', nav_profile: 'Profile',
+    login_welcome: 'Welcome to Forsatk',
+    login_sub: 'A digital platform to support students in language learning',
+    login_title: 'Sign in',
+    login_btn: 'Sign in',
+    login_or: 'or',
+    login_demo: 'Demo account (no signup)',
+    login_note: 'This is a prototype — your data stays on your device',
+    home_badge: 'Smart learning platform',
+    home_hello: 'Hello,',
+    home_sub: 'Let’s continue the learning journey together, step by step.',
+    home_start_assess: 'Start assessment',
+    home_programs: 'Programs',
+    home_how: 'How do we help?',
+    home_how_sub: 'Choose what suits you and get started',
+    stat_xp: 'XP points', stat_done: 'programs completed', stat_started: 'active programs',
+    quick_assess: 'Quick assessment', quick_assess_sub: 'Discover your level in under 2 minutes.',
+    quick_programs: 'Personal programs', quick_programs_sub: 'A plan matching your level and target language.',
+    quick_support: 'Psychological support', quick_support_sub: 'Breathing exercises and confidence building.',
+    cta_guide_title: 'Parent or teacher?',
+    cta_guide_sub: 'Discover how to support the student step by step.',
+    cta_guide_btn: 'Guidance guide',
+    assess_title: 'Quick assessment', assess_sub: 'Answer honestly for an accurate result.',
+    programs_title: 'Personal programs', programs_sub: 'Pick a program and start your daily tasks.',
+    support_title: 'Support', support_sub: 'Psychological support and guidance for parents and teachers.',
+    tab_psych: 'Psychological', tab_guidance: 'Guidance',
+    breath_title: 'Breathing exercise', breath_hint: 'Inhale 4s · Hold 4s · Exhale 6s',
+    breath_btn: 'Start exercise',
+    mood_title: 'How do you feel today?',
+    tips_title: 'Tips for building confidence',
+    gtab_parents: 'Parents', gtab_teachers: 'Teachers',
+    settings_title: 'Settings',
+    settings_app_lang: 'App language', settings_app_lang_hint: 'Interface language',
+    settings_learn_lang: 'Learning language', settings_learn_lang_hint: 'Target language of programs',
+    settings_theme: 'Theme', settings_theme_light: 'Light', settings_theme_dark: 'Dark',
+    settings_account: 'Account settings', settings_install: 'Install app',
+    settings_install_btn: 'Install app', settings_install_note: 'Already installed or unavailable',
+    settings_reset: 'Reset data',
+    settings_logout: 'Sign out',
+    settings_saved: 'Settings saved',
+    settings_lang_note: 'Note: content translation is in progress — UI is translated.',
+    program_filter_all: 'All',
+    program_loading: 'Loading...'
+  }
+};
+
+function t(key){
+  return (I18N[state.appLang] && I18N[state.appLang][key]) || I18N.ar[key] || key;
+}
+
+function applyI18n(){
+  $$('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if(val !== undefined) el.textContent = val;
+  });
+  document.documentElement.lang = state.appLang;
+  document.documentElement.dir  = state.appLang === 'ar' ? 'rtl' : 'ltr';
+}
+
+/* ---------------- Data ---------------- */
+const PROGRAMS = [
+  { id:'ar-read', lang:'ar', langLabel:'العربية', icon:'fa-book-open', color:'indigo',
+    title:'قراءة العربية بطلاقة', desc:'تمارين تدريجية لتقوية القراءة، التمييز بين الحروف المتشابهة، وزيادة سرعة القراءة.',
+    weeks:6, level:'مبتدئ',
+    tasks:['قراءة 5 دقائق يومياً بصوت مرتفع','تمارين التمييز بين الحروف المتشابهة','قراءة قصة قصيرة مع أحد الوالدين','تسجيل قراءتك والاستماع إليها'] },
+  { id:'ar-write', lang:'ar', langLabel:'العربية', icon:'fa-pen-nib', color:'amber',
+    title:'الكتابة والتعبير', desc:'تحسين الإملاء وبناء الجمل والتعبير الكتابي خطوة بخطوة.',
+    weeks:5, level:'متوسط',
+    tasks:['كتابة جملة واحدة يومياً عن يومك','تمارين الإملاء بالاستماع','إعادة كتابة فقرة باختصار','مراجعة الأخطاء مع المعلم'] },
+  { id:'fr-oral', lang:'fr', langLabel:'الفرنسية', icon:'fa-comments', color:'cyan',
+    title:'التعبير الشفهي بالفرنسية', desc:'أنشطة نطق وحوار لتجاوز الخوف من التحدث بالفرنسية.',
+    weeks:6, level:'مبتدئ',
+    tasks:['نطق 10 كلمات جديدة يومياً','محاكاة حوار قصير بصوت مرتفع','تسجيل نفسك والتحدث لـ 30 ثانية','مشاهدة فيديو قصير وترديد الجمل'] },
+  { id:'fr-grammar', lang:'fr', langLabel:'الفرنسية', icon:'fa-spell-check', color:'pink',
+    title:'قواعد الفرنسية المبسطة', desc:'فهم الفعل والضمائر والأزمنة بأسلوب مبسط بالصور والأمثلة.',
+    weeks:8, level:'متوسط',
+    tasks:['حفظ 5 أفعال يومياً مع أمثلة','تمرين تصريف قصير','بناء 3 جمل بكل زمن','اختبار ذاتي أسبوعي'] },
+  { id:'en-vocab', lang:'en', langLabel:'الإنجليزية', icon:'fa-language', color:'green',
+    title:'بنك الكلمات الإنجليزية', desc:'توسيع الحصيلة اللغوية بالبطاقات والصور والألعاب التفاعلية.',
+    weeks:5, level:'مبتدئ',
+    tasks:['تعلم 8 كلمات جديدة يومياً','استخدام الكلمات في جمل','لعبة مطابقة الكلمة بالصورة','مراجعة الكلمات كل 3 أيام'] },
+  { id:'en-read', lang:'en', langLabel:'الإنجليزية', icon:'fa-book-open-reader', color:'indigo',
+    title:'الفهم القرائي بالإنجليزية', desc:'قراءة نصوص قصيرة والإجابة عن أسئلة لتقوية الفهم والاستيعاب.',
+    weeks:6, level:'متوسط',
+    tasks:['قراءة نص قصير يومياً','استخراج 3 كلمات جديدة','تلخيص النص في جملتين','مناقشة النص مع المعلم'] },
+  { id:'psy-conf', lang:'psy', langLabel:'دعم نفسي', icon:'fa-heart', color:'pink',
+    title:'بناء الثقة بالنفس', desc:'جلسات قصيرة لتعزيز الثقة والتخلص من الخوف من الخطأ.',
+    weeks:4, level:'جميع المستويات',
+    tasks:['تمرين التنفس العميق يومياً','كتابة 3 إنجازات صغيرة','التحدث أمام شخص واحد','مكافأة نفسك عند كل خطوة'] }
+];
+
+const QUESTIONS = [
+  { q:'أجد صعوبة في نطق الكلمات الجديدة بشكل صحيح.', icon:'fa-microphone' },
+  { q:'أخلط بين الحروف المتشابهة عند القراءة أو الكتابة.', icon:'fa-eye' },
+  { q:'أفهم النص لكن يصعب عليّ التعبير عنه.', icon:'fa-comment-dots' },
+  { q:'أخاف من المشاركة الشفهية أمام زملائي.', icon:'fa-face-frown' },
+  { q:'أحتاج وقتاً طويلاً لإنجاز التمارين اللغوية.', icon:'fa-hourglass-half' },
+  { q:'أشعر بالإحباط عندما لا أفهم درساً جديداً.', icon:'fa-cloud-rain' }
+];
+const OPTIONS = [
+  { label:'أبداً', value:0 }, { label:'نادراً', value:1 },
+  { label:'أحياناً', value:2 }, { label:'غالباً', value:3 }
+];
+const LANGS = [
+  ['ar','العربية','fa-book-open'],
+  ['fr','الفرنسية','fa-comments'],
+  ['en','الإنجليزية','fa-spell-check']
+];
+
+const MOODS = [
+  { id:'happy', icon:'fa-face-laugh-beam', label:'سعيد' },
+  { id:'calm',  icon:'fa-face-smile',      label:'مرتاح' },
+  { id:'tired', icon:'fa-face-tired',      label:'متعب' },
+  { id:'sad',   icon:'fa-face-sad-tear',   label:'حزين' },
+  { id:'angry', icon:'fa-face-angry',      label:'غاضب' }
+];
+
+const TIPS = [
+  { icon:'fa-bullseye',     title:'قسّم هدفك الكبير', text:'بدل «أريد تعلم الإنجليزية»، قل «سأتعلم 5 كلمات اليوم». الخطوات الصغيرة تصنع فرقاً كبيراً.' },
+  { icon:'fa-comment-dots', title:'تحدث ولا تخف من الخطأ', text:'الخطأ جزء من التعلم. كل محاولة تقربك من الطلاقة أكثر مما تتخيل.' },
+  { icon:'fa-clock',        title:'10 دقائق يومياً', text:'الاستمرارية أهم من المدة. عشر دقائق كل يوم أفضل من ساعة في الأسبوع.' },
+  { icon:'fa-music',        title:'استمع وردّد', text:'الاستماع للأغاني والقصص القصيرة وتكرار الجمل يقوّي النطق بشكل كبير.' }
+];
+
+const QUOTES = [
+  'النجاح ليس أن لا تخطئ، بل أن تستمر بعد الخطأ.',
+  'كل كلمة جديدة تتعلمها هي خطوة نحو ثقتك بنفسك.',
+  'بطء التعلم ليس عيباً، بل طريق مختلف للوصول.',
+  'أنت أقوى من الصعوبة التي تواجهها اليوم.'
+];
+
+const GUIDANCE = {
+  parents: [
+    { q:'كيف أساعد ابني في المنزل؟', a:'خصّص وقتاً ثابتاً وقصيراً للمراجعة (15–20 دقيقة)، في مكان هادئ بعيد عن المشتتات. الاستمرارية أهم من المدة، فالعشر دقائق اليومية أفضل من ساعتين متقطعتين في الأسبوع.' },
+    { q:'ابني يرفض الدراسة، ماذا أفعل؟', a:'ابدأ بما يحبه واربط التمارين باهتماماته. استخدم المكافآت الصغيرة الفورية، وتجنّب اللوم لأن الخوف من الفشل هو السبب الرئيسي للرفض. ابدأ بمهمة واحدة صغيرة جداً وامدح المحاولة.' },
+    { q:'لا تقارنه بأقرانه', a:'قارنه بنفسه قبل شهر. سجّل تقدّمه الصغير واحتفل به، فالثقة تُبنى بالإنجازات الصغيرة المتكررة، لا بالمقارنة مع الآخرين.' },
+    { q:'كيف أتواصل مع المعلم؟', a:'اطلب لقاءً قصيراً كل أسبوعين لتبادل الملاحظات. اتفقا على 3 نقاط تركيز فقط حتى لا يشعر الطفل بالتشتت، واطلب أن تكون المهام واضحة ومحددة.' },
+    { q:'علامات نفسية يجب الانتباه لها', a:'الانسحاب الاجتماعي، القلق قبل الدروس، فقدان الشهية، اضطراب النوم، أو عبارات مثل «أنا غبي». عند ملاحظتها تواصل مع المرشد المدرسي أو أخصائي نفسي تربوي.' }
+  ],
+  teachers: [
+    { q:'التمييز البيداغوجي', a:'كيّف المهام حسب مستوى كل تلميذ: نفس الهدف بأدوات مختلفة. امنح وقتاً إضافياً لمن يحتاج، وقدّم التعليمات شفهياً ومكتوبة في الوقت نفسه.' },
+    { q:'التعليم متعدد الحواس', a:'اجمع بين الصورة والصوت والحركة. الكتابة في الهواء، البطاقات الملونة، والتسجيلات الصوتية تفيد بشكل كبير التلاميذ ذوي الصعوبات اللغوية.' },
+    { q:'التعزيز الإيجابي الفوري', a:'امدح الجهد لا النتيجة. عبارة «أعجبني كيف حاولت» أقوى من «ممتاز»، لأنها تربط القيمة بالمحاولة لا بالموهبة.' },
+    { q:'تقسيم المهام', a:'قسّم كل نشاط إلى خطوات صغيرة (3–5 خطوات) مع تعليمات مكتوبة ومصوّرة. هذا يقلّل الإحباط ويزيد الاستقلالية والثقة.' },
+    { q:'إشراك الأولياء', a:'أرسل ملاحظة أسبوعية قصيرة: نقطة قوة + نقطة للتحسين + مهمة منزلية واحدة. التواصل المنتظم يضاعف النتائج ويسرّع التقدم.' }
+  ]
+};
+
+/* ---------------- Helpers ---------------- */
+function getProgress(pid){
+  const p = PROGRAMS.find(x => x.id === pid);
+  const t = state.tasks[pid] || [];
+  const done = t.filter(Boolean).length;
+  return Math.round(done / p.tasks.length * 100);
+}
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.textContent = msg;
+  el.style.cssText = `
+    position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+    background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;
+    font-size:13.5px;font-weight:700;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.3);
+    animation:toastIn .3s ease;
+  `;
+  const style = document.createElement('style');
+  style.textContent = `@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}`;
+  document.head.appendChild(style);
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2000);
+  setTimeout(() => el.remove(), 2400);
+}
+
+/* ---------------- Navigation ---------------- */
+const MAIN_VIEWS = ['home','assessment','programs','support','profile'];
+
+function go(view){
+  if(view === 'login' || !state.loggedIn){
+    $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-login'));
+    $('#bottomNav').classList.add('hidden');
+    window.scrollTo({ top:0, behavior:'smooth' });
+    return;
+  }
+  if(!MAIN_VIEWS.includes(view)) return;
+
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  $('#bottomNav').classList.remove('hidden');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  if(view === 'programs')   renderPrograms();
+  if(view === 'assessment') renderAssessment();
+  if(view === 'profile')    renderProfile();
+  if(view === 'home')       refreshHomeStats();
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function doLogin(name, email){
+  state.loggedIn = true;
+  state.name     = name.trim() || (state.appLang === 'ar' ? 'تلميذ فرصتك' : 'Forsatk Student');
+  state.email    = email.trim();
+  saveState();
+  updateHomeName();
+  go('home');
+}
+
+function doLogout(){
+  if(!confirm('هل تريد تسجيل الخروج؟')){
+    return;
+  }
+  state.loggedIn = false;
+  saveState();
+  $('#loginName').value  = '';
+  $('#loginEmail').value = '';
+  go('login');
+}
+
+function updateHomeName(){
+  const el = $('#homeName');
+  if(!el) return;
+  el.textContent = state.name || (state.appLang === 'ar' ? 'صديقي' : 'friend');
+}
+
+function refreshHomeStats(){
+  const doneCount    = PROGRAMS.filter(p => getProgress(p.id) === 100).length;
+  const startedCount = PROGRAMS.filter(p => (state.tasks[p.id] || []).some(Boolean)).length;
+  const xp           = state.xp || 0;
+  const $xp = $('#statXp'), $done = $('#statDone'), $started = $('#statStarted');
+  if($xp) $xp.textContent = xp;
+  if($done) $done.textContent = doneCount;
+  if($started) $started.textContent = startedCount;
+  updateHomeName();
+}
+
+/* ============================================================
+   ASSESSMENT
+   ============================================================ */
+let assess = { step:0, lang:null, answers:[] };
+
+function renderAssessment(){
+  const el = $('#assessmentBody');
+  if(!el) return;
+
+  if(assess.step === 0){
+    el.innerHTML = `
+      <div class="card">
+        <h3><i class="fa-solid fa-language"></i> ${state.appLang==='ar'?'ما اللغة التي تواجه فيها صعوبة؟':state.appLang==='fr'?'Quelle langue vous pose problème ?':'Which language do you struggle with?'}</h3>
+        <div class="lang-grid">
+          ${LANGS.map(([id,label,icon]) => `
+            <button class="lang-btn" data-lang="${id}">
+              <i class="fa-solid ${icon}"></i>
+              <span>${label}</span>
+            </button>`).join('')}
+        </div>
+      </div>`;
+    $$('.lang-btn', el).forEach(b => b.addEventListener('click', () => {
+      assess.lang = b.dataset.lang; assess.step = 1; renderAssessment();
+    }));
+    return;
+  }
+
+  if(assess.step <= QUESTIONS.length){
+    const i = assess.step - 1;
+    const q = QUESTIONS[i];
+    const pct = Math.round((i / QUESTIONS.length) * 100);
+    el.innerHTML = `
+      <div class="card">
+        <div class="assess-top">
+          <span class="assess-count">${i + 1} / ${QUESTIONS.length}</span>
+          <button class="link-btn" id="assessBack">
+            <i class="fa-solid fa-arrow-right"></i> ${state.appLang==='ar'?'رجوع':state.appLang==='fr'?'Retour':'Back'}
+          </button>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <div class="assess-q">
+          <div class="assess-icon"><i class="fa-solid ${q.icon}"></i></div>
+          <h3>${q.q}</h3>
+        </div>
+        <div class="opt-grid">
+          ${OPTIONS.map(o => `<button class="opt-btn" data-val="${o.value}">${o.label}</button>`).join('')}
+        </div>
+      </div>`;
+
+    $$('.opt-btn', el).forEach(b => b.addEventListener('click', () => {
+      assess.answers[i] = +b.dataset.val; assess.step++; renderAssessment();
+    }));
+    $('#assessBack').addEventListener('click', () => {
+      assess.step = Math.max(0, assess.step - 1); renderAssessment();
+    });
+    return;
+  }
+
+  const total = assess.answers.reduce((a, b) => a + (b || 0), 0);
+  const max   = QUESTIONS.length * 3;
+  const pct   = Math.round(total / max * 100);
+  let level;
+  if(pct <= 25)      level = { title:'مستوى ممتاز 🎉', desc:'لديك أساس جيد. حافظ على التمارين اليومية القصيرة لتبقى في القمة.', color:'green', icon:'fa-trophy' };
+  else if(pct <= 50) level = { title:'مستوى جيد 👍', desc:'بعض الصعوبات البسيطة. برنامج قصير ومنتظم سيجعلك تتقدم بسرعة.', color:'cyan', icon:'fa-thumbs-up' };
+  else if(pct <= 75) level = { title:'يحتاج دعماً متوسطاً', desc:'الصعوبات واضحة لكنها قابلة للتجاوز ببرنامج منتظم ودعم مستمر.', color:'amber', icon:'fa-hand-holding-heart' };
+  else               level = { title:'يحتاج دعماً مكثفاً', desc:'ننصح ببرنامج مكثف ومتابعة نفسية وتربوية منتظمة. أنت في المكان الصحيح.', color:'pink', icon:'fa-seedling' };
+
+  const recs = PROGRAMS.filter(p => p.lang === assess.lang).slice(0, 2)
+              .concat(PROGRAMS.filter(p => p.id === 'psy-conf'));
+
+  state.assessment = { lang: assess.lang, pct, level: level.title };
+  saveState();
+
+  el.innerHTML = `
+    <div class="card result-card">
+      <div class="result-icon bg-${level.color}"><i class="fa-solid ${level.icon}"></i></div>
+      <h3>${level.title}</h3>
+      <p>${level.desc}</p>
+      <div class="result-score">
+        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <span>${pct}%</span>
+      </div>
+    </div>
+    <div class="section-head"><h2>${state.appLang==='ar'?'برامج مقترحة لك':state.appLang==='fr'?'Programmes suggérés':'Suggested programs'}</h2></div>
+    <div class="program-list">${recs.map(programCardHTML).join('')}</div>
+    <button class="btn btn-primary btn-block" id="restartAssess">
+      <i class="fa-solid fa-rotate-right"></i> ${state.appLang==='ar'?'إعادة التقييم':state.appLang==='fr'?'Refaire':'Restart'}
+    </button>`;
+  bindProgramCards(el);
+  $('#restartAssess').addEventListener('click', () => {
+    assess = { step:0, lang:null, answers:[] }; renderAssessment();
+  });
+}
+
+/* ============================================================
+   PROGRAMS
+   ============================================================ */
+let programFilter = 'all';
+
+function programCardHTML(p){
+  const prog = getProgress(p.id);
+  return `
+    <div class="program-card" data-pid="${p.id}">
+      <div class="program-top">
+        <div class="program-icon bg-${p.color}"><i class="fa-solid ${p.icon}"></i></div>
+        <div class="program-meta">
+          <div class="program-lang">${p.langLabel} · ${p.level}</div>
+          <h3>${p.title}</h3>
+        </div>
+      </div>
+      <p class="program-desc">${p.desc}</p>
+      <div class="program-foot">
+        <div class="progress"><div class="progress-bar" style="width:${prog}%"></div></div>
+        <span class="program-pct">${prog}%</span>
+      </div>
+    </div>`;
+}
+
+function bindProgramCards(root){
+  $$('.program-card', root).forEach(card => {
+    card.addEventListener('click', () => openProgram(card.dataset.pid));
+  });
+}
+
+function renderPrograms(){
+  const filters = [
+    { id:'all', label: t('program_filter_all') },
+    { id:'ar',  label:'العربية' },
+    { id:'fr',  label:'الفرنسية' },
+    { id:'en',  label:'الإنجليزية' },
+    { id:'psy', label:'دعم نفسي' }
+  ];
+
+  $('#programFilters').innerHTML = filters.map(f =>
+    `<button class="chip ${programFilter === f.id ? 'active' : ''}" data-f="${f.id}">${f.label}</button>`
+  ).join('');
+  $$('#programFilters .chip').forEach(c => c.addEventListener('click', () => {
+    programFilter = c.dataset.f; renderPrograms();
+  }));
+
+  const list = PROGRAMS.filter(p => programFilter === 'all' || p.lang === programFilter);
+  $('#programsList').innerHTML = list.map(programCardHTML).join('');
+  bindProgramCards($('#programsList'));
+}
+
+function openProgram(id){
+  const p = PROGRAMS.find(x => x.id === id);
+  if(!state.tasks[id]) state.tasks[id] = p.tasks.map(() => false);
+  const tasks = state.tasks[id];
+  const prog  = getProgress(id);
+
+  $('#modalContent').innerHTML = `
+    <div class="modal-head bg-${p.color}">
+      <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-icon"><i class="fa-solid ${p.icon}"></i></div>
+      <h2>${p.title}</h2>
+      <p>${p.desc}</p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta">
+        <span><i class="fa-solid fa-clock"></i> ${p.weeks} ${state.appLang==='ar'?'أسابيع':state.appLang==='fr'?'semaines':'weeks'}</span>
+        <span><i class="fa-solid fa-signal"></i> ${p.level}</span>
+        <span><i class="fa-solid fa-language"></i> ${p.langLabel}</span>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:${prog}%"></div></div>
+      <h3 class="modal-subtitle">${state.appLang==='ar'?'مهام البرنامج':state.appLang==='fr'?'Tâches du programme':'Program tasks'}</h3>
+      <div class="task-list">
+        ${p.tasks.map((task, i) => `
+          <label class="task ${tasks[i] ? 'done' : ''}" data-i="${i}">
+            <input type="checkbox" ${tasks[i] ? 'checked' : ''}>
+            <span class="check"><i class="fa-solid fa-check"></i></span>
+            <span class="task-text">${task}</span>
+          </label>`).join('')}
+      </div>
+      <button class="btn btn-primary btn-block" id="modalDone">${state.appLang==='ar'?'تم':state.appLang==='fr'?'OK':'Done'}</button>
+    </div>`;
+
+  $('#modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  $$('.task input', $('#modalContent')).forEach(cb => {
+    cb.addEventListener('change', e => {
+      const taskEl  = e.target.closest('.task');
+      const idx     = +taskEl.dataset.i;
+      const checked = e.target.checked;
+      state.tasks[id][idx] = checked;
+      if(checked) state.xp = (state.xp || 0) + 10;
+      saveState();
+      taskEl.classList.toggle('done', checked);
+      const np = getProgress(id);
+      const bar = $('#modalContent .progress-bar');
+      if(bar) bar.style.width = np + '%';
+      const cardBar = document.querySelector(`.program-card[data-pid="${id}"] .progress-bar`);
+      const cardPct = document.querySelector(`.program-card[data-pid="${id}"] .program-pct`);
+      if(cardBar) cardBar.style.width = np + '%';
+      if(cardPct) cardPct.textContent = np + '%';
+      refreshHomeStats();
+    });
+  });
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#modalDone').addEventListener('click', closeModal);
+}
+
+function closeModal(){
+  $('#modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if($('#view-programs').classList.contains('active')) renderPrograms();
+  if($('#view-home').classList.contains('active'))     refreshHomeStats();
+}
+$('#modalOverlay').addEventListener('click', e => {
+  if(e.target === $('#modalOverlay')) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+});
+
+/* ============================================================
+   SUPPORT
+   ============================================================ */
+let breathing  = false;
+let breathTimer = null;
+
+function toggleBreathing(){
+  const circle = $('#breathCircle');
+  const text   = $('#breathText');
+  const btn    = $('#breathBtn');
+
+  if(breathing){
+    breathing = false;
+    clearTimeout(breathTimer);
+    circle.classList.remove('inhale','exhale');
+    circle.style.transform = 'scale(1)';
+    text.textContent = state.appLang==='ar'?'اضغط للبدء':state.appLang==='fr'?'Appuyez pour démarrer':'Tap to start';
+    btn.innerHTML = `<i class="fa-solid fa-play"></i> <span>${t('breath_btn')}</span>`;
+    return;
+  }
+  breathing = true;
+  btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${state.appLang==='ar'?'إيقاف':state.appLang==='fr'?'Arrêter':'Stop'}</span>`;
+  breathCycle();
+}
+
+function breathCycle(){
+  if(!breathing) return;
+  const circle = $('#breathCircle');
+  const text   = $('#breathText');
+  text.textContent = state.appLang==='ar'?'شهيق...':state.appLang==='fr'?'Inspirez...':'Inhale...';
+  circle.classList.remove('exhale');
+  circle.classList.add('inhale');
+
+  breathTimer = setTimeout(() => {
+    if(!breathing) return;
+    text.textContent = state.appLang==='ar'?'احبس النفس...':state.appLang==='fr'?'Retenez...':'Hold...';
+    breathTimer = setTimeout(() => {
+      if(!breathing) return;
+      text.textContent = state.appLang==='ar'?'زفير...':state.appLang==='fr'?'Expirez...':'Exhale...';
+      circle.classList.remove('inhale');
+      circle.classList.add('exhale');
+      breathTimer = setTimeout(breathCycle, 6000);
+    }, 4000);
+  }, 4000);
+}
+
+function initSupport(){
+  const mg = $('#moodGrid');
+  if(mg){
+    mg.innerHTML = MOODS.map(m => `
+      <button class="mood-btn ${state.mood === m.id ? 'active' : ''}" data-mood="${m.id}">
+        <i class="fa-solid ${m.icon}"></i>
+        <span>${m.label}</span>
+      </button>`).join('');
+    $$('.mood-btn', mg).forEach(b => b.addEventListener('click', () => {
+      state.mood = b.dataset.mood;
+      saveState();
+      $$('.mood-btn', mg).forEach(x => x.classList.toggle('active', x.dataset.mood === state.mood));
+    }));
+  }
+
+  const tipsList = $('#tipsList');
+  if(tipsList){
+    tipsList.innerHTML = TIPS.map(x => `
+      <div class="tip">
+        <div class="tip-icon"><i class="fa-solid ${x.icon}"></i></div>
+        <div><h4>${x.title}</h4><p>${x.text}</p></div>
+      </div>`).join('');
+  }
+
+  const breathBtn = $('#breathBtn');
+  if(breathBtn) breathBtn.addEventListener('click', toggleBreathing);
+
+  const quoteText = $('#quoteText');
+  if(quoteText){
+    quoteText.textContent = QUOTES[0];
+    let qi = 0;
+    setInterval(() => {
+      const el = $('#quoteText');
+      if(!el) return;
+      qi = (qi + 1) % QUOTES.length;
+      el.style.opacity = '0';
+      setTimeout(() => { el.textContent = QUOTES[qi]; el.style.opacity = '1'; }, 300);
+    }, 6500);
+  }
+
+  /* Support tabs */
+  $$('#supportTabs .tab').forEach(tab => tab.addEventListener('click', () => {
+    const stab = tab.dataset.stab;
+    $$('#supportTabs .tab').forEach(x => x.classList.toggle('active', x.dataset.stab === stab));
+    $('#supportPsych').style.display = stab === 'psych' ? 'block' : 'none';
+    $('#supportGuidance').style.display = stab === 'guidance' ? 'block' : 'none';
+    if(stab === 'guidance') renderGuidance('parents');
+  }));
+
+  /* Guidance tabs */
+  $$('#supportGuidance .tab').forEach(tab => tab.addEventListener('click', () => {
+    renderGuidance(tab.dataset.gtab);
+  }));
+}
+
+/* ============================================================
+   GUIDANCE
+   ============================================================ */
+function renderGuidance(tab = 'parents'){
+  $$('#supportGuidance .tab').forEach(x => x.classList.toggle('active', x.dataset.gtab === tab));
+  const items = GUIDANCE[tab];
+  $('#guidanceBody').innerHTML = items.map(it => `
+    <div class="accordion-item">
+      <button class="accordion-head">
+        <span>${it.q}</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <div class="accordion-body"><p>${it.a}</p></div>
+    </div>`).join('');
+  $$('.accordion-head', $('#guidanceBody')).forEach(h => {
+    h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+  });
+}
+
+/* ============================================================
+   PROFILE + SETTINGS
+   ============================================================ */
+function renderProfile(){
+  const level        = Math.floor((state.xp || 0) / 100) + 1;
+  const levelPct     = (state.xp || 0) % 100;
+  const doneCount    = PROGRAMS.filter(p => getProgress(p.id) === 100).length;
+  const startedCount = PROGRAMS.filter(p => (state.tasks[p.id] || []).some(Boolean)).length;
+
+  const hasAssessment = !!state.assessment;
+  const hasTask       = Object.values(state.tasks).some(arr => arr.some(Boolean));
+  const has100xp      = (state.xp || 0) >= 100;
+  const hasComplete   = doneCount > 0;
+
+  $('#view-profile').innerHTML = `
+    <div class="profile-card">
+      <div class="avatar"><i class="fa-solid fa-user-graduate"></i></div>
+      <h2>${state.name || 'تلميذ فرصتك'}</h2>
+      <p class="muted">${state.email || ''}</p>
+      <div class="progress"><div class="progress-bar" style="width:${levelPct}%"></div></div>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>${startedCount}</b><span>${t('stat_started')}</span></div>
+      <div class="stat"><b>${doneCount}</b><span>${t('stat_done')}</span></div>
+      <div class="stat"><b>${state.xp || 0}</b><span>${t('stat_xp')}</span></div>
+    </div>
+
+    <div class="section-head"><h2>${state.appLang==='ar'?'الإنجازات':state.appLang==='fr'?'Succès':'Achievements'}</h2></div>
+    <div class="badges">
+      <div class="badge ${hasAssessment ? '' : 'locked'}">
+        <i class="fa-solid fa-clipboard-check"></i><span>${state.appLang==='ar'?'أول تقييم':state.appLang==='fr'?'1ère évaluation':'First assessment'}</span>
+      </div>
+      <div class="badge ${hasTask ? '' : 'locked'}">
+        <i class="fa-solid fa-check-double"></i><span>${state.appLang==='ar'?'أول مهمة':state.appLang==='fr'?'1ère tâche':'First task'}</span>
+      </div>
+      <div class="badge ${has100xp ? '' : 'locked'}">
+        <i class="fa-solid fa-bolt"></i><span>100 ${state.appLang==='ar'?'نقطة':state.appLang==='fr'?'XP':'XP'}</span>
+      </div>
+      <div class="badge ${hasComplete ? '' : 'locked'}">
+        <i class="fa-solid fa-medal"></i><span>${state.appLang==='ar'?'برنامج مكتمل':state.appLang==='fr'?'Programme terminé':'Program completed'}</span>
+      </div>
+    </div>
+
+    <!-- ================ SETTINGS ================ -->
+    <div class="section-head">
+      <h2>${t('settings_title')}</h2>
+    </div>
+
+    <!-- App language -->
+    <div class="settings-group">
+      <h3><i class="fa-solid fa-globe"></i> ${t('settings_app_lang')}</h3>
+      <div class="chip-row">
+        <button class="chip ${state.appLang==='ar' ? 'active' : ''}" data-setting="appLang" data-value="ar">العربية</button>
+        <button class="chip ${state.appLang==='fr' ? 'active' : ''}" data-setting="appLang" data-value="fr">Français</button>
+        <button class="chip ${state.appLang==='en' ? 'active' : ''}" data-setting="appLang" data-value="en">English</button>
+      </div>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">${t('settings_lang_note')}</p>
+    </div>
+
+    <!-- Learning language -->
+    <div class="settings-group">
+      <h3><i class="fa-solid fa-language"></i> ${t('settings_learn_lang')}</h3>
+      <div class="chip-row">
+        <button class="chip ${state.learnLang==='ar' ? 'active' : ''}" data-setting="learnLang" data-value="ar">العربية</button>
+        <button class="chip ${state.learnLang==='fr' ? 'active' : ''}" data-setting="learnLang" data-value="fr">الفرنسية</button>
+        <button class="chip ${state.learnLang==='en' ? 'active' : ''}" data-setting="learnLang" data-value="en">الإنجليزية</button>
+      </div>
+    </div>
+
+    <!-- Theme -->
+    <div class="settings-group">
+      <h3><i class="fa-solid fa-palette"></i> ${t('settings_theme')}</h3>
+      <div class="chip-row">
+        <button class="chip ${state.theme==='light' ? 'active' : ''}" data-setting="theme" data-value="light">
+          <i class="fa-regular fa-sun"></i> ${t('settings_theme_light')}
+        </button>
+        <button class="chip ${state.theme==='dark' ? 'active' : ''}" data-setting="theme" data-value="dark">
+          <i class="fa-regular fa-moon"></i> ${t('settings_theme_dark')}
+        </button>
+      </div>
+    </div>
+
+    <!-- Account -->
+    <div class="settings-group">
+      <h3><i class="fa-solid fa-user-gear"></i> ${t('settings_account')}</h3>
+      <div class="settings-row">
+        <div class="settings-row-label">
+          ${state.appLang==='ar'?'الاسم':state.appLang==='fr'?'Nom':'Name'}
+        </div>
+        <input class="input" id="nameInput" value="${state.name || ''}"
+               style="width:auto;padding:8px 12px;font-size:13px;margin-top:0;max-width:180px"
+               placeholder="${state.appLang==='ar'?'اكتب اسمك...':'Your name...'}">
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">
+          ${state.appLang==='ar'?'البريد':state.appLang==='fr'?'Email':'Email'}
+        </div>
+        <input class="input" id="emailInput" value="${state.email || ''}" type="email"
+               style="width:auto;padding:8px 12px;font-size:13px;margin-top:0;max-width:180px"
+               placeholder="email@example.com">
+      </div>
+      <button class="btn btn-primary btn-block" id="saveAccount">
+        <i class="fa-solid fa-floppy-disk"></i> ${state.appLang==='ar'?'حفظ':state.appLang==='fr'?'Enregistrer':'Save'}
+      </button>
+    </div>
+
+    <!-- Install -->
+    <div class="settings-group">
+      <h3><i class="fa-solid fa-download"></i> ${t('settings_install')}</h3>
+      <button class="install-btn" id="installBtn" style="display:none">
+        <i class="fa-solid fa-download"></i> ${t('settings_install_btn')}
+      </button>
+      <p class="install-note" id="installNote">${t('settings_install_note')}</p>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="settings-group" style="border-color:var(--danger)">
+      <h3 style="color:var(--danger)"><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> ${state.appLang==='ar'?'منطقة الخطر':state.appLang==='fr'?'Zone sensible':'Danger zone'}</h3>
+      <button class="danger-btn" id="logoutBtn" style="margin-bottom:10px">
+        <i class="fa-solid fa-right-from-bracket"></i> ${t('settings_logout')}
+      </button>
+      <button class="danger-btn" id="resetBtn">
+        <i class="fa-solid fa-trash-can"></i> ${t('settings_reset')}
+      </button>
+    </div>
+  `;
+
+  /* Bind settings chips */
+  $$('.chip[data-setting]', $('#view-profile')).forEach(c => c.addEventListener('click', () => {
+    const key = c.dataset.setting;
+    const val = c.dataset.value;
+    state[key] = val;
+    saveState();
+
+    if(key === 'theme') applyTheme();
+    if(key === 'appLang'){ applyI18n(); renderProfile(); }
+    if(key === 'learnLang'){ programFilter = val; }
+
+    /* تحديث الـ chips النشطة */
+    $$(`.chip[data-setting="${key}"]`, $('#view-profile')).forEach(x => {
+      x.classList.toggle('active', x.dataset.value === val);
+    });
+    toast(t('settings_saved'));
+  }));
+
+  /* Account save */
+  $('#saveAccount').addEventListener('click', () => {
+    state.name  = $('#nameInput').value.trim();
+    state.email = $('#emailInput').value.trim();
+    saveState();
+    updateHomeName();
+    toast(t('settings_saved'));
+    renderProfile();
+  });
+
+  /* Logout / Reset */
+  $('#logoutBtn').addEventListener('click', doLogout);
+  $('#resetBtn').addEventListener('click', () => {
+    if(confirm(state.appLang==='ar'?'حذف كل البيانات والبدء من جديد؟':'Delete all data and start over?')){
+      localStorage.removeItem(KEY);
+      location.reload();
+    }
+  });
+
+  /* Install button */
+  updateInstallButton();
+}
+
+/* ============================================================
+   PWA INSTALL
+   ============================================================ */
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  updateInstallButton();
+  toast(state.appLang==='ar'?'تم تثبيت التطبيق بنجاح! 🎉':state.appLang==='fr'?'Application installée ! 🎉':'App installed! 🎉');
+});
+
+function updateInstallButton(){
+  const btn  = $('#installBtn');
+  const note = $('#installNote');
+  if(!btn) return;
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+                       || window.navigator.standalone === true;
+
+  if(isStandalone){
+    btn.style.display = 'none';
+    if(note) note.style.display = 'block';
+  } else if(deferredPrompt){
+    btn.style.display = 'flex';
+    if(note) note.style.display = 'none';
+  } else {
+    btn.style.display = 'none';
+    if(note) note.style.display = 'block';
+  }
+}
+
+async function installApp(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if(outcome === 'accepted'){
+    deferredPrompt = null;
+  }
+  updateInstallButton();
+}
+
+document.addEventListener('click', e => {
+  if(e.target.closest('#installBtn')){
+    installApp();
+  }
+});
+
+/* ============================================================
+   THEME + INIT
+   ============================================================ */
+const themeBtn = $('#themeBtn');
+
+function applyTheme(){
+  if(state.theme === 'dark'){
+    document.documentElement.dataset.theme = 'dark';
+    themeBtn.innerHTML = '<i class="fa-regular fa-sun"></i>';
+  } else {
+    document.documentElement.dataset.theme = 'light';
+    themeBtn.innerHTML = '<i class="fa-regular fa-moon"></i>';
+  }
+}
+
+themeBtn.addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+});
+
+/* ---------------- Event Bindings ---------------- */
+document.addEventListener('click', e => {
+  const goBtn = e.target.closest('[data-go]');
+  if(goBtn){
+    go(goBtn.dataset.go);
+    const stab = goBtn.dataset.supportTab;
+    if(stab){
+      setTimeout(() => {
+        const tab = $(`#supportTabs .tab[data-stab="${stab}"]`);
+        if(tab) tab.click();
+      }, 50);
+    }
+  }
+});
+
+$$('.nav-item').forEach(n => n.addEventListener('click', () => go(n.dataset.view)));
+
+$('#loginBtn').addEventListener('click', () => {
+  doLogin($('#loginName').value, $('#loginEmail').value);
+});
+
+$('#demoBtn').addEventListener('click', () => {
+  doLogin(state.appLang === 'ar' ? 'تلميذ فرصتك' : 'Forsatk Student', 'demo@forsatk.app');
+});
+
+$('#loginEmail').addEventListener('keydown', e => {
+  if(e.key === 'Enter') doLogin($('#loginName').value, $('#loginEmail').value);
+});
+$('#loginName').addEventListener('keydown', e => {
+  if(e.key === 'Enter') doLogin($('#loginName').value, $('#loginEmail').value);
+});
+
+/* ---------------- Boot ---------------- */
+applyTheme();
+applyI18n();
+initSupport();
+renderPrograms();
+renderAssessment();
+renderGuidance('parents');
+
+if(state.loggedIn){
+  refreshHomeStats();
+  go('home');
+} else {
+  go('login');
+}
+
+/* ---------------- First Launch Hint ---------------- */
+if(!state.loggedIn && !sessionStorage.getItem('hintShown')){
+  sessionStorage.setItem('hintShown', '1');
+}
+</script>
+
+</body>
+</html>
